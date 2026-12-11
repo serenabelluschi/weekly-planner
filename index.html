@@ -4,14 +4,260 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Weekly Time & Energy Planner | Serena Mentis</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --surface-alt: #f5f5f4;
+      --border: #e7e5e4;
+      --text: #1c1917;
+      --text-muted: #78716c;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --danger: #e11d48;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .container { max-width: 1280px; margin: 0 auto; width: 100%; }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-pill {
+      font-size: 12px; font-weight: 600; padding: 3px 10px;
+      border-radius: 999px; background: #eef2ff; color: var(--primary); border: 1px solid #c7d2fe;
+    }
+    .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Buttons */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: var(--surface-alt); }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); }
+    button.active { background: var(--text); color: #fff; border-color: var(--text); }
+    button.danger { color: var(--danger); }
+    button.danger:hover { background: #fff1f2; }
+
+    .view-switch {
+      display: inline-flex; background: var(--surface-alt); padding: 3px;
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .view-switch button { border: none; background: transparent; padding: 5px 10px; border-radius: 7px; }
+    .view-switch button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* Dashboard */
+    .dashboard {
+      margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px;
+    }
+    @media (max-width: 900px) { .dashboard { grid-template-columns: 1fr; } }
+
+    .card-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .box-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .big-hours { font-size: 22px; font-weight: 800; color: var(--text); }
+    .big-hours span { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+
+    .progress-track {
+      width: 100%; height: 10px; background: #e7e5e4; border-radius: 999px; overflow: hidden; margin: 8px 0 10px;
+    }
+    .progress-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+
+    .target-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .status-badge {
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; border: 1px solid;
+    }
+    .preset-group { display: flex; align-items: center; gap: 4px; }
+    .preset-group button { padding: 4px 8px; font-size: 11px; }
+    .target-input {
+      width: 52px; padding: 4px 6px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); border-radius: 8px; text-align: right;
+    }
+
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px;
+    }
+    .cat-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .cat-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+    .cat-name { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .cat-hours { font-size: 13px; font-weight: 800; margin-top: 4px; }
+    .cat-hours span { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+
+    /* Main Board */
+    main { flex: 1; padding: 20px 24px; }
+
+    /* Kanban View */
+    .kanban-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: start;
+    }
+    .kanban-grid.with-weekend { grid-template-columns: repeat(7, 1fr); }
+    @media (max-width: 1024px) { .kanban-grid, .kanban-grid.with-weekend { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .kanban-grid, .kanban-grid.with-weekend { grid-template-columns: 1fr; } }
+
+    .day-col {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      min-height: 380px; display: flex; flex-direction: column;
+    }
+    .day-col.drag-over { border-color: var(--primary); background: #eef2ff; }
+    .day-header {
+      padding: 12px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .day-header h2 { font-size: 14px; font-weight: 700; }
+    .day-badge {
+      font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+      background: var(--text); color: #fff;
+    }
+    .day-badge.empty { background: var(--surface-alt); color: var(--text-muted); }
+    .day-badge.over { background: #ffe4e6; color: #be123c; }
+
+    .day-body { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .block-card {
+      border-radius: 10px; padding: 10px; border: 1px solid; cursor: grab;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .block-card:hover { box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+    .block-meta { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; }
+    .block-cat-tag { padding: 2px 6px; border-radius: 5px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .block-title { font-size: 13px; font-weight: 700; margin-top: 6px; }
+    .block-note { font-size: 11px; opacity: 0.85; margin-top: 3px; }
+    .block-actions {
+      margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(0,0,0,0.06);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .dur-stepper { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.8); padding: 2px; border-radius: 6px; }
+    .dur-stepper button { padding: 2px 7px; border: none; background: transparent; font-weight: 800; }
+    .add-day-btn { margin: 0 10px 10px; width: calc(100% - 20px); border-style: dashed; color: var(--text-muted); }
+
+    /* Agenda Table View */
+    .agenda-wrapper {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    }
+    .agenda-hint {
+      padding: 10px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+      font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .agenda-scroll { overflow-x: auto; }
+    .agenda-table { min-width: 820px; }
+    .agenda-head, .agenda-body { display: grid; }
+    .agenda-head { background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+    .agenda-head-cell {
+      padding: 10px; border-right: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700;
+    }
+    .agenda-head-cell:last-child { border-right: none; }
+    .time-col-head { justify-content: center; font-size: 11px; color: var(--text-muted); }
+
+    .time-axis { border-right: 1px solid var(--border); background: #fafaf9; user-select: none; }
+    .time-label {
+      height: 28px; padding-right: 8px; text-align: right; font-size: 11px; color: var(--text-muted);
+      border-top: 1px solid #f5f5f4; position: relative;
+    }
+    .time-label.hour { border-top: 1px solid var(--border); font-weight: 600; }
+    .time-label span { position: relative; top: -8px; background: #fafaf9; padding: 0 3px; }
+
+    .agenda-day-col { position: relative; border-right: 1px solid var(--border); background: var(--surface); }
+    .agenda-day-col:last-child { border-right: none; }
+    .agenda-slot {
+      height: 28px; border-top: 1px solid #f5f5f4; cursor: pointer;
+    }
+    .agenda-slot.hour { border-top: 1px solid var(--border); }
+    .agenda-slot:hover { background: #eef2ff; }
+
+    .agenda-event {
+      position: absolute; border-radius: 8px; border: 1px solid; padding: 4px 7px;
+      overflow: hidden; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .agenda-event:hover { box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 25 !important; }
+    .agenda-event-time { font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .agenda-event-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(28, 25, 23, 0.45);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: var(--surface); border-radius: 16px; width: 100%; max-width: 460px;
+      border: 1px solid var(--border); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid #d6d3d1;
+      border-radius: 10px; font-family: inherit; background: #fff;
+    }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Toast & Footer */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 60;
+      box-shadow: 0 10px 15px rgba(0,0,0,0.15);
+    }
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 16px 24px; font-size: 12px; color: var(--text-muted);
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      justify-content: space-between; gap: 8px;
+    }
   </style>
 </head>
-<body class="bg-stone-50 text-stone-800 antialiased min-h-screen flex flex-col">
-  <div id="app" class="flex-1 flex flex-col"></div>
+<body>
+  <div id="app"></div>
 
   <script>
     const DAYS = [
@@ -21,34 +267,32 @@
       { id: 'thu', label: 'Giovedì', isWeekend: false },
       { id: 'fri', label: 'Venerdì', isWeekend: false },
       { id: 'sat', label: 'Sabato', isWeekend: true },
-      { id: 'sun', label: 'Domenica', isWeekend: true },
+      { id: 'sun', label: 'Domenica', isWeekend: true }
     ];
 
-    const COLOR_PALETTE = [
-      { id: 'indigo', label: 'Indaco', bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-900', subtext: 'text-indigo-700', dot: 'bg-indigo-500', bar: 'bg-indigo-500', badge: 'bg-indigo-100 text-indigo-800' },
-      { id: 'emerald', label: 'Smeraldo', bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-900', subtext: 'text-emerald-700', dot: 'bg-emerald-500', bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800' },
-      { id: 'amber', label: 'Ambra', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-900', subtext: 'text-amber-700', dot: 'bg-amber-500', bar: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800' },
-      { id: 'rose', label: 'Rosa', bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-900', subtext: 'text-rose-700', dot: 'bg-rose-500', bar: 'bg-rose-500', badge: 'bg-rose-100 text-rose-800' },
-      { id: 'sky', label: 'Cielo', bg: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-900', subtext: 'text-sky-700', dot: 'bg-sky-500', bar: 'bg-sky-500', badge: 'bg-sky-100 text-sky-800' },
-      { id: 'violet', label: 'Viola', bg: 'bg-violet-50', border: 'border-violet-200', text: 'text-violet-900', subtext: 'text-violet-700', dot: 'bg-violet-500', bar: 'bg-violet-500', badge: 'bg-violet-100 text-violet-800' },
-      { id: 'teal', label: 'Ottanio', bg: 'bg-teal-50', border: 'border-teal-200', text: 'text-teal-900', subtext: 'text-teal-700', dot: 'bg-teal-500', bar: 'bg-teal-500', badge: 'bg-teal-100 text-teal-800' },
-      { id: 'orange', label: 'Arancio', bg: 'bg-orange-50', border: 'border-orange-200', text: 'text-orange-900', subtext: 'text-orange-700', dot: 'bg-orange-500', bar: 'bg-orange-500', badge: 'bg-orange-100 text-orange-800' },
-    ];
+    const COLORS = {
+      indigo:  { label: 'Indaco',   bg: '#eef2ff', border: '#c7d2fe', text: '#312e81', dot: '#6366f1', tagBg: '#e0e7ff' },
+      emerald: { label: 'Smeraldo', bg: '#ecfdf5', border: '#a7f3d0', text: '#064e3b', dot: '#10b981', tagBg: '#d1fae5' },
+      amber:   { label: 'Ambra',    bg: '#fffbeb', border: '#fde68a', text: '#78350f', dot: '#f59e0b', tagBg: '#fef3c7' },
+      rose:    { label: 'Rosa',     bg: '#fff1f2', border: '#fecdd3', text: '#881337', dot: '#f43f5e', tagBg: '#ffe4e6' },
+      sky:     { label: 'Cielo',    bg: '#f0f9ff', border: '#bae6fd', text: '#0c4a6e', dot: '#0ea5e9', tagBg: '#e0f2fe' },
+      violet:  { label: 'Viola',    bg: '#f5f3ff', border: '#ddd6fe', text: '#4c1d95', dot: '#8b5cf6', tagBg: '#ede9fe' }
+    };
 
     const DEFAULT_CATEGORIES = [
       { id: 'core_work', name: 'Lavoro Principale / Progetti', color: 'indigo', targetHours: 20 },
       { id: 'job_search', name: 'Ricerca Lavoro & Candidature', color: 'emerald', targetHours: 5 },
       { id: 'networking', name: 'Networking & Conversazioni', color: 'amber', targetHours: 4 },
       { id: 'learning', name: 'Formazione & Competenze', color: 'sky', targetHours: 3 },
-      { id: 'admin_personal', name: 'Progetti Personali & Admin', color: 'rose', targetHours: 3 },
+      { id: 'admin_personal', name: 'Progetti Personali & Admin', color: 'rose', targetHours: 3 }
     ];
 
     const INITIAL_BLOCKS = [
       { id: 'b1', day: 'mon', startTime: '09:00', title: 'Deep work su progetto prioritario', categoryId: 'core_work', duration: 4, note: 'Mattina senza notifiche' },
-      { id: 'b2', day: 'mon', startTime: '14:00', title: 'Mappatura aziende e ruoli target', categoryId: 'job_search', duration: 2, note: 'Aggiornamento tracker' },
+      { id: 'b2', day: 'mon', startTime: '14:00', title: 'Mappatura aziende e ruoli target', categoryId: 'job_search', duration: 2, note: '' },
       { id: 'b3', day: 'mon', startTime: '16:30', title: 'Organizzazione settimanale e inbox', categoryId: 'admin_personal', duration: 1, note: '' },
       { id: 'b4', day: 'tue', startTime: '09:00', title: 'Deliverable e riunioni operative', categoryId: 'core_work', duration: 4, note: '' },
-      { id: 'b5', day: 'tue', startTime: '14:00', title: 'Caffè virtuali & messaggi LinkedIn', categoryId: 'networking', duration: 2, note: '2 contatti chiave' },
+      { id: 'b5', day: 'tue', startTime: '14:00', title: 'Caffè virtuali & messaggi LinkedIn', categoryId: 'networking', duration: 2, note: '' },
       { id: 'b6', day: 'tue', startTime: '16:30', title: 'Corso / approfondimento tecnico', categoryId: 'learning', duration: 1.5, note: '' },
       { id: 'b7', day: 'wed', startTime: '09:00', title: 'Lavoro operativo e coordinamento', categoryId: 'core_work', duration: 4, note: '' },
       { id: 'b8', day: 'wed', startTime: '14:30', title: 'Candidature mirate & adattamento CV', categoryId: 'job_search', duration: 2, note: '' },
@@ -57,15 +301,15 @@
       { id: 'b11', day: 'thu', startTime: '16:30', title: 'Lettura settore e sintesi', categoryId: 'learning', duration: 1.5, note: '' },
       { id: 'b12', day: 'fri', startTime: '09:00', title: 'Chiusura task settimanali', categoryId: 'core_work', duration: 4, note: '' },
       { id: 'b13', day: 'fri', startTime: '14:00', title: 'Review carriera & piano settimana prossima', categoryId: 'admin_personal', duration: 2, note: '' },
-      { id: 'b14', day: 'fri', startTime: '16:00', title: 'Follow-up candidature inviate', categoryId: 'job_search', duration: 1, note: '' },
+      { id: 'b14', day: 'fri', startTime: '16:00', title: 'Follow-up candidature inviate', categoryId: 'job_search', duration: 1, note: '' }
     ];
 
-    const STORAGE_KEY = 'serenamentis_planner_native_v1';
-    const TEMPLATE_KEY = 'serenamentis_template_native_v1';
-    const SLOT_HEIGHT_PX = 28;
-    const AGENDA_START_MINUTES = 8 * 60;
-    const AGENDA_END_MINUTES = 20 * 60;
-    const TOTAL_SLOTS = (AGENDA_END_MINUTES - AGENDA_START_MINUTES) / 30;
+    const STORAGE_KEY = 'serenamentis_planner_clean_v1';
+    const TEMPLATE_KEY = 'serenamentis_template_clean_v1';
+    const SLOT_H = 28;
+    const START_MIN = 8 * 60;
+    const END_MIN = 20 * 60;
+    const SLOTS_COUNT = (END_MIN - START_MIN) / 30;
 
     let state = {
       blocks: JSON.parse(JSON.stringify(INITIAL_BLOCKS)),
@@ -74,10 +318,8 @@
       showWeekend: false,
       viewMode: 'agenda',
       draggedId: null,
-      modalOpen: false,
-      editingId: null,
-      form: { title: '', categoryId: 'core_work', day: 'mon', startTime: '09:00', duration: 1.5, note: '' },
-      catModalOpen: false,
+      modal: null,
+      catModal: false,
       toast: ''
     };
 
@@ -90,7 +332,7 @@
       }
     } catch (e) {}
 
-    function saveState() {
+    function persist() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           blocks: state.blocks,
@@ -100,33 +342,33 @@
       } catch (e) {}
     }
 
-    function showToast(msg) {
+    function notify(msg) {
       state.toast = msg;
       render();
-      setTimeout(() => { state.toast = ''; render(); }, 2500);
+      setTimeout(() => { state.toast = ''; render(); }, 2400);
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function timeToMinutes(t) {
+    function toMins(t) {
       if (!t || !t.includes(':')) return 540;
       const [h, m] = t.split(':').map(Number);
       return (isNaN(h) ? 9 : h) * 60 + (isNaN(m) ? 0 : m);
     }
 
-    function minutesToTime(mins) {
+    function toTime(mins) {
       const c = Math.max(0, Math.min(23 * 60 + 30, Math.round(mins)));
       return String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0');
     }
 
-    function getEndTime(start, dur) {
-      return minutesToTime(timeToMinutes(start) + Math.round((Number(dur) || 1) * 60));
+    function endTime(start, dur) {
+      return toTime(toMins(start) + Math.round((Number(dur) || 1) * 60));
     }
 
-    function formatHours(val) {
-      const r = Math.round(val * 10) / 10;
+    function fmtH(v) {
+      const r = Math.round(v * 10) / 10;
       return (r % 1 === 0 ? r.toFixed(0) : r.toFixed(1)) + 'h';
     }
 
@@ -134,48 +376,458 @@
       return state.categories.find(c => c.id === id) || state.categories[0];
     }
 
-    function getColor(id) {
-      return COLOR_PALETTE.find(c => c.id === id) || COLOR_PALETTE[0];
+    function getCol(id) {
+      return COLORS[id] || COLORS.indigo;
     }
 
-    // Azioni globali
+    // Event handlers
     window.setView = (v) => { state.viewMode = v; render(); };
     window.toggleWeekend = () => { state.showWeekend = !state.showWeekend; render(); };
-    window.setTarget = (val) => { state.weeklyTarget = Math.max(1, Number(val) || 35); saveState(); render(); };
+    window.setTarget = (v) => { state.weeklyTarget = Math.max(1, Number(v) || 35); persist(); render(); };
 
-    window.adjustDur = (id, delta, ev) => {
+    window.stepDur = (id, d, ev) => {
       if (ev) ev.stopPropagation();
-      state.blocks = state.blocks.map(b => b.id === id ? { ...b, duration: Math.max(0.5, Math.min(12, Math.round((b.duration + delta) * 10) / 10)) } : b);
-      saveState(); render();
+      state.blocks = state.blocks.map(b => b.id === id ? { ...b, duration: Math.max(0.5, Math.min(12, Math.round((b.duration + d) * 10) / 10)) } : b);
+      persist(); render();
     };
 
-    window.delBlock = (id, ev) => {
+    window.removeBlock = (id, ev) => {
       if (ev) ev.stopPropagation();
       state.blocks = state.blocks.filter(b => b.id !== id);
-      saveState(); render();
+      persist(); render();
     };
 
-    window.openModal = (day = 'mon', startTime = '09:00', editId = null) => {
+    window.openBlockModal = (day = 'mon', startTime = '09:00', editId = null) => {
       if (editId) {
         const b = state.blocks.find(x => x.id === editId);
         if (!b) return;
-        state.editingId = editId;
-        state.form = { title: b.title, categoryId: b.categoryId, day: b.day, startTime: b.startTime || '09:00', duration: b.duration, note: b.note || '' };
+        state.modal = { editId, title: b.title, categoryId: b.categoryId, day: b.day, startTime: b.startTime || '09:00', duration: b.duration, note: b.note || '' };
       } else {
-        state.editingId = null;
-        state.form = { title: '', categoryId: state.categories[0].id, day, startTime, duration: 1.5, note: '' };
+        state.modal = { editId: null, title: '', categoryId: state.categories[0].id, day, startTime, duration: 1.5, note: '' };
       }
-      state.modalOpen = true;
       render();
     };
 
-    window.closeModal = () => { state.modalOpen = false; render(); };
+    window.closeBlockModal = () => { state.modal = null; render(); };
 
-    window.submitBlock = (ev) => {
+    window.saveBlockForm = (ev) => {
       ev.preventDefault();
-      const title = document.getElementById('f_title').value.trim() || getCat(document.getElementById('f_cat').value).name;
-      const categoryId = document.getElementById('f_cat').value;
-      const day = document.getElementById('f_day').value;
-      const startTime = document.getElementById('f_start').value;
-      const duration = Math.max(0.5, Math.min(16, Number(document.getElementById('f_dur').value) || 1));
-      const note = document.getElementById('f_note').
+      const catId = document.getElementById('m_cat').value;
+      const title = document.getElementById('m_title').value.trim() || getCat(catId).name;
+      const day = document.getElementById('m_day').value;
+      const startTime = document.getElementById('m_start').value;
+      const duration = Math.max(0.5, Math.min(16, Number(document.getElementById('m_dur').value) || 1));
+      const note = document.getElementById('m_note').value.trim();
+
+      if (state.modal.editId) {
+        state.blocks = state.blocks.map(b => b.id === state.modal.editId ? { ...b, title, categoryId: catId, day, startTime, duration, note } : b);
+        notify('Blocco aggiornato');
+      } else {
+        state.blocks.push({ id: 'b_' + Date.now(), title, categoryId: catId, day, startTime, duration, note });
+        notify('Blocco aggiunto');
+      }
+      state.modal = null;
+      persist(); render();
+    };
+
+    window.openCats = () => { state.catModal = true; render(); };
+    window.closeCats = () => { state.catModal = false; render(); };
+
+    window.editCat = (id, key, val) => {
+      state.categories = state.categories.map(c => c.id === id ? { ...c, [key]: key === 'targetHours' ? Math.max(0, Number(val) || 0) : val } : c);
+      persist(); render();
+    };
+
+    window.createCat = (ev) => {
+      ev.preventDefault();
+      const name = document.getElementById('c_name').value.trim();
+      if (!name) return;
+      const color = document.getElementById('c_color').value;
+      const targetHours = Math.max(0, Number(document.getElementById('c_target').value) || 0);
+      state.categories.push({ id: 'cat_' + Date.now(), name, color, targetHours });
+      persist(); notify('Categoria creata');
+    };
+
+    window.deleteCat = (id) => {
+      if (state.categories.length <= 1) return;
+      const fallback = state.categories.find(c => c.id !== id).id;
+      state.blocks = state.blocks.map(b => b.categoryId === id ? { ...b, categoryId: fallback } : b);
+      state.categories = state.categories.filter(c => c.id !== id);
+      persist(); notify('Categoria rimossa');
+    };
+
+    window.saveTpl = () => {
+      localStorage.setItem(TEMPLATE_KEY, JSON.stringify({ blocks: state.blocks, categories: state.categories, weeklyTarget: state.weeklyTarget }));
+      notify('Modello salvato');
+    };
+
+    window.loadTpl = () => {
+      try {
+        const d = JSON.parse(localStorage.getItem(TEMPLATE_KEY));
+        if (d && d.blocks) {
+          state.blocks = d.blocks;
+          if (d.categories) state.categories = d.categories;
+          if (d.weeklyTarget) state.weeklyTarget = d.weeklyTarget;
+          persist(); notify('Modello ripristinato');
+        }
+      } catch (e) {}
+    };
+
+    window.resetDemo = () => {
+      state.blocks = JSON.parse(JSON.stringify(INITIAL_BLOCKS));
+      state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.weeklyTarget = 35;
+      persist(); notify('Esempio ripristinato');
+    };
+
+    window.clearAll = () => {
+      if (confirm('Vuoi svuotare tutti i blocchi della settimana?')) {
+        state.blocks = []; persist(); notify('Settimana svuotata');
+      }
+    };
+
+    window.copyPlan = () => {
+      const tot = state.blocks.reduce((s, b) => s + Number(b.duration), 0);
+      const out = [`PIANO SETTIMANALE (${fmtH(tot)} / ${fmtH(state.weeklyTarget)} target)`, `----------------------------------------`];
+      DAYS.filter(d => state.showWeekend || !d.isWeekend).forEach(day => {
+        const list = state.blocks.filter(b => b.day === day.id).sort((a, b) => toMins(a.startTime) - toMins(b.startTime));
+        const dTot = list.reduce((s, b) => s + Number(b.duration), 0);
+        out.push(`\n${day.label.toUpperCase()} (${fmtH(dTot)})`);
+        if (!list.length) out.push('  Nessuna attività');
+        list.forEach(b => out.push(`  • ${b.startTime}-${endTime(b.startTime, b.duration)} | ${b.title} (${getCat(b.categoryId).name}) - ${fmtH(b.duration)}`));
+      });
+      out.push(`\nWeekly Time & Energy Planner — Serena Mentis`);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(out.join('\n')).then(() => notify('Riepilogo copiato'));
+      }
+    };
+
+    // Drag & Drop
+    window.dragStart = (ev, id) => { state.draggedId = id; ev.dataTransfer.setData('text/plain', id); };
+    window.dragOver = (ev) => { ev.preventDefault(); };
+    window.dropDay = (ev, dayId) => {
+      ev.preventDefault();
+      const id = state.draggedId || ev.dataTransfer.getData('text/plain');
+      if (!id) return;
+      state.blocks = state.blocks.map(b => b.id === id ? { ...b, day: dayId } : b);
+      state.draggedId = null; persist(); render();
+    };
+    window.dropSlot = (ev, dayId, time) => {
+      ev.preventDefault(); ev.stopPropagation();
+      const id = state.draggedId || ev.dataTransfer.getData('text/plain');
+      if (!id) return;
+      state.blocks = state.blocks.map(b => b.id === id ? { ...b, day: dayId, startTime: time } : b);
+      state.draggedId = null; persist(); render();
+    };
+
+    function render() {
+      const visibleDays = DAYS.filter(d => state.showWeekend || !d.isWeekend);
+      const totalH = state.blocks.reduce((s, b) => s + (Number(b.duration) || 0), 0);
+      const diff = Math.round((state.weeklyTarget - totalH) * 10) / 10;
+      const pct = Math.min(100, Math.round((totalH / (state.weeklyTarget || 1)) * 100));
+      const hasTpl = Boolean(localStorage.getItem(TEMPLATE_KEY));
+
+      let badgeStyle = 'background:#fffbeb;color:#92400e;border-color:#fde68a';
+      let badgeText = `${fmtH(diff)} disponibili da allocare`;
+      let barColor = 'var(--warning)';
+
+      if (diff < 0) {
+        badgeStyle = 'background:#fff1f2;color:#be123c;border-color:#fecdd3';
+        badgeText = `Oltre il target di ${fmtH(Math.abs(diff))}`;
+        barColor = 'var(--danger)';
+      } else if (diff === 0 && totalH > 0) {
+        badgeStyle = 'background:#ecfdf5;color:#065f46;border-color:#a7f3d0';
+        badgeText = `Target centrato al 100%`;
+        barColor = 'var(--success)';
+      }
+
+      const catsHtml = state.categories.map(c => {
+        const col = getCol(c.color);
+        const sched = state.blocks.filter(b => b.categoryId === c.id).reduce((s, b) => s + Number(b.duration), 0);
+        const share = totalH > 0 ? Math.round((sched / totalH) * 100) : 0;
+        return `
+          <div class="cat-item">
+            <div class="cat-top">
+              <div class="cat-name"><span class="dot" style="background:${col.dot}"></span><span>${esc(c.name)}</span></div>
+              <span style="color:var(--text-muted);font-size:11px">${share}%</span>
+            </div>
+            <div class="cat-hours">${fmtH(sched)} ${c.targetHours > 0 ? `<span>/ ${fmtH(c.targetHours)}</span>` : ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      let mainHtml = '';
+      if (state.viewMode === 'kanban') {
+        const cols = visibleDays.map(day => {
+          const list = state.blocks.filter(b => b.day === day.id).sort((a, b) => toMins(a.startTime) - toMins(b.startTime));
+          const dTot = list.reduce((s, b) => s + Number(b.duration), 0);
+          const badgeCls = dTot === 0 ? 'day-badge empty' : dTot > 8 ? 'day-badge over' : 'day-badge';
+          const cards = list.map(b => {
+            const cat = getCat(b.categoryId);
+            const col = getCol(cat.color);
+            return `
+              <div class="block-card" draggable="true" ondragstart="dragStart(event,'${b.id}')" onclick="openBlockModal('${b.day}','${b.startTime}','${b.id}')"
+                   style="background:${col.bg};border-color:${col.border};color:${col.text}">
+                <div class="block-meta">
+                  <span class="block-cat-tag" style="background:${col.tagBg}">${esc(cat.name)}</span>
+                  <span>${b.startTime}-${endTime(b.startTime, b.duration)}</span>
+                </div>
+                <div class="block-title">${esc(b.title)}</div>
+                ${b.note ? `<div class="block-note">${esc(b.note)}</div>` : ''}
+                <div class="block-actions">
+                  <div class="dur-stepper">
+                    <button onclick="stepDur('${b.id}',-0.5,event)">−</button>
+                    <span style="font-size:12px;font-weight:800;padding:0 4px">${fmtH(b.duration)}</span>
+                    <button onclick="stepDur('${b.id}',0.5,event)">+</button>
+                  </div>
+                  <button class="danger" style="padding:3px 7px;border:none;background:transparent" onclick="removeBlock('${b.id}',event)">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="day-col" ondragover="dragOver(event)" ondrop="dropDay(event,'${day.id}')">
+              <div class="day-header">
+                <h2>${day.label}</h2>
+                <span class="${badgeCls}">${fmtH(dTot)}</span>
+              </div>
+              <div class="day-body">${cards}</div>
+              <button class="add-day-btn" onclick="openBlockModal('${day.id}','09:00')">+ Aggiungi blocco</button>
+            </div>
+          `;
+        }).join('');
+
+        mainHtml = `<div class="kanban-grid ${state.showWeekend ? 'with-weekend' : ''}">${cols}</div>`;
+      } else {
+        const slots = Array.from({ length: SLOTS_COUNT }, (_, i) => {
+          const m = START_MIN + i * 30;
+          return { time: toTime(m), isHour: m % 60 === 0 };
+        });
+
+        const gridCols = `64px repeat(${visibleDays.length}, minmax(135px, 1fr))`;
+        const headCells = visibleDays.map(d => {
+          const dTot = state.blocks.filter(b => b.day === d.id).reduce((s, b) => s + Number(b.duration), 0);
+          const badgeCls = dTot === 0 ? 'day-badge empty' : dTot > 8 ? 'day-badge over' : 'day-badge';
+          return `<div class="agenda-head-cell"><span>${d.label}</span><span class="${badgeCls}">${fmtH(dTot)}</span></div>`;
+        }).join('');
+
+        const axis = slots.map(s => `<div class="time-label ${s.isHour ? 'hour' : ''}">${s.isHour ? `<span>${s.time}</span>` : ''}</div>`).join('');
+
+        const cols = visibleDays.map(day => {
+          const bgSlots = slots.map(s => `<div class="agenda-slot ${s.isHour ? 'hour' : ''}" onclick="openBlockModal('${day.id}','${s.time}')" ondragover="dragOver(event)" ondrop="dropSlot(event,'${day.id}','${s.time}')"></div>`).join('');
+          const list = state.blocks.filter(b => b.day === day.id).map(b => {
+            const sM = toMins(b.startTime || '09:00');
+            const dM = Math.max(30, Math.round((Number(b.duration) || 1) * 60));
+            return { ...b, sM, eM: sM + dM, dM };
+          }).sort((a, b) => a.sM - b.sM);
+
+          const evs = list.map((b, idx) => {
+            const overlap = list.filter(o => b.sM < o.eM && b.eM > o.sM);
+            const w = 100 / overlap.length;
+            const l = overlap.findIndex(o => o.id === b.id) * w;
+            const cStart = Math.max(START_MIN, Math.min(END_MIN - 30, b.sM));
+            const cDur = Math.max(30, Math.min(END_MIN - cStart, b.dM));
+            const top = ((cStart - START_MIN) / 30) * SLOT_H + 1;
+            const height = Math.max(SLOT_H - 2, (cDur / 30) * SLOT_H - 2);
+            const cat = getCat(b.categoryId);
+            const col = getCol(cat.color);
+
+            return `
+              <div class="agenda-event" draggable="true" ondragstart="dragStart(event,'${b.id}')" onclick="openBlockModal('${b.day}','${b.startTime}','${b.id}')"
+                   style="top:${top}px;height:${height}px;left:calc(${l}% + 2px);width:calc(${w}% - 4px);z-index:${10 + idx};background:${col.bg};border-color:${col.border};color:${col.text}">
+                <div class="agenda-event-time">${b.startTime}–${endTime(b.startTime, b.duration)} (${fmtH(b.duration)})</div>
+                <div class="agenda-event-title">${esc(b.title)}</div>
+              </div>
+            `;
+          }).join('');
+
+          return `<div class="agenda-day-col" style="height:${SLOTS_COUNT * SLOT_H}px">${bgSlots}${evs}</div>`;
+        }).join('');
+
+        mainHtml = `
+          <div class="agenda-wrapper">
+            <div class="agenda-hint">
+              <span>Trascina i blocchi sulle fasce orarie per spostarli, oppure clicca su una cella vuota per aggiungere un'attività.</span>
+              <span>08:00 – 20:00</span>
+            </div>
+            <div class="agenda-scroll">
+              <div class="agenda-table">
+                <div class="agenda-head" style="grid-template-columns:${gridCols}">
+                  <div class="agenda-head-cell time-col-head">ORA</div>
+                  ${headCells}
+                </div>
+                <div class="agenda-body" style="grid-template-columns:${gridCols}">
+                  <div class="time-axis">${axis}</div>
+                  ${cols}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const timeOptions = Array.from({ length: 33 }, (_, i) => toTime(420 + i * 30))
+        .map(t => `<option value="${t}" ${state.modal && state.modal.startTime === t ? 'selected' : ''}>${t}</option>`).join('');
+
+      const blockModalHtml = state.modal ? `
+        <div class="modal-backdrop">
+          <div class="modal">
+            <div class="modal-head">
+              <span>${state.modal.editId ? 'Modifica blocco' : 'Nuovo blocco orario'}</span>
+              <button onclick="closeBlockModal()" style="border:none;background:transparent">✕</button>
+            </div>
+            <form onsubmit="saveBlockForm(event)">
+              <div class="modal-body">
+                <div class="field">
+                  <label>Attività / Titolo</label>
+                  <input id="m_title" type="text" required value="${esc(state.modal.title)}" placeholder="Es. Deep work, Candidature..." />
+                </div>
+                <div class="field">
+                  <label>Categoria</label>
+                  <select id="m_cat">
+                    ${state.categories.map(c => `<option value="${c.id}" ${state.modal.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="row-3">
+                  <div class="field">
+                    <label>Giorno</label>
+                    <select id="m_day">
+                      ${DAYS.map(d => `<option value="${d.id}" ${state.modal.day === d.id ? 'selected' : ''}>${d.label}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Inizio</label>
+                    <select id="m_start">${timeOptions}</select>
+                  </div>
+                  <div class="field">
+                    <label>Durata (h)</label>
+                    <input id="m_dur" type="number" step="0.5" min="0.5" max="16" value="${state.modal.duration}" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Note (opzionale)</label>
+                  <input id="m_note" type="text" value="${esc(state.modal.note)}" />
+                </div>
+              </div>
+              <div class="modal-foot">
+                ${state.modal.editId ? `<button type="button" class="danger" onclick="removeBlock('${state.modal.editId}');closeBlockModal();">Elimina</button>` : '<span></span>'}
+                <div style="display:flex;gap:8px">
+                  <button type="button" onclick="closeBlockModal()">Annulla</button>
+                  <button type="submit" class="primary">Salva</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      ` : '';
+
+      const catModalHtml = state.catModal ? `
+        <div class="modal-backdrop">
+          <div class="modal" style="max-width:520px">
+            <div class="modal-head">
+              <span>Personalizza Categorie & Target</span>
+              <button onclick="closeCats()" style="border:none;background:transparent">✕</button>
+            </div>
+            <div class="modal-body" style="max-height:65vh;overflow-y:auto">
+              ${state.categories.map(c => `
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="text" value="${esc(c.name)}" onchange="editCat('${c.id}','name',this.value)" style="flex:1;padding:6px 8px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px" />
+                  <select onchange="editCat('${c.id}','color',this.value)" style="padding:6px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px">
+                    ${Object.keys(COLORS).map(k => `<option value="${k}" ${c.color === k ? 'selected' : ''}>${COLORS[k].label}</option>`).join('')}
+                  </select>
+                  <input type="number" step="0.5" min="0" value="${c.targetHours}" onchange="editCat('${c.id}','targetHours',this.value)" style="width:56px;padding:6px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px;text-align:right" />
+                  <button class="danger" onclick="deleteCat('${c.id}')" style="padding:6px 8px">✕</button>
+                </div>
+              `).join('')}
+              <form onsubmit="createCat(event)" style="display:flex;gap:6px;padding-top:10px;border-top:1px solid var(--border)">
+                <input id="c_name" type="text" placeholder="Nuova categoria..." style="flex:1;padding:6px 8px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px" />
+                <select id="c_color" style="padding:6px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px">
+                  ${Object.keys(COLORS).map(k => `<option value="${k}">${COLORS[k].label}</option>`).join('')}
+                </select>
+                <input id="c_target" type="number" step="0.5" min="0" value="3" style="width:56px;padding:6px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px;text-align:right" />
+                <button type="submit" class="active">Aggiungi</button>
+              </form>
+            </div>
+            <div class="modal-foot">
+              <span></span>
+              <button class="primary" onclick="closeCats()">Fatto</button>
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('app').innerHTML = `
+        ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}
+        <header>
+          <div class="container">
+            <div class="header-top">
+              <div>
+                <div class="title-group">
+                  <h1>Weekly Time & Energy Planner</h1>
+                  <span class="brand-pill">Serena Mentis</span>
+                </div>
+                <p class="subtitle">Organizza le tue ore settimanali e proteggi lo spazio per ciò che conta davvero</p>
+              </div>
+              <div class="toolbar">
+                <div class="view-switch">
+                  <button class="${state.viewMode === 'agenda' ? 'active' : ''}" onclick="setView('agenda')">Vista Agenda</button>
+                  <button class="${state.viewMode === 'kanban' ? 'active' : ''}" onclick="setView('kanban')">Vista Blocchi</button>
+                </div>
+                <button class="${state.showWeekend ? 'active' : ''}" onclick="toggleWeekend()">${state.showWeekend ? 'Nascondi Weekend' : '+ Weekend'}</button>
+                <button onclick="openCats()">Categorie</button>
+                <button onclick="saveTpl()">Salva modello</button>
+                ${hasTpl ? `<button onclick="loadTpl()">Ripristina modello</button>` : ''}
+                <button onclick="resetDemo()">Esempio</button>
+                <button class="danger" onclick="clearAll()">Svuota</button>
+                <button onclick="copyPlan()">Copia riepilogo</button>
+                <button class="primary" onclick="openBlockModal('mon','09:00')">+ Nuovo blocco</button>
+              </div>
+            </div>
+
+            <div class="dashboard">
+              <div class="card-box">
+                <div class="box-header">
+                  <span>Totale Pianificato</span>
+                  <div class="big-hours">${fmtH(totalH)} <span>/ ${fmtH(state.weeklyTarget)} target</span></div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%;background:${barColor}"></div>
+                </div>
+                <div class="target-controls">
+                  <span class="status-badge" style="${badgeStyle}">${badgeText}</span>
+                  <div class="preset-group">
+                    ${[20, 30, 35, 40].map(p => `<button class="${state.weeklyTarget === p ? 'active' : ''}" onclick="setTarget(${p})">${p}h</button>`).join('')}
+                    <input class="target-input" type="number" min="1" max="100" value="${state.weeklyTarget}" onchange="setTarget(this.value)" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-box">
+                <div class="box-header">
+                  <span>Ripartizione per Categoria</span>
+                  <button onclick="openCats()" style="padding:2px 8px;font-size:11px">+ Personalizza</button>
+                </div>
+                <div class="cat-grid">${catsHtml}</div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main><div class="container">${mainHtml}</div></main>
+
+        <footer>
+          <div class="footer-inner">
+            <span>Strumento gratuito creato da <strong>Serena Belluschi, PhD</strong> | <strong>Serena Mentis</strong></span>
+            <span>I dati restano salvati in privato sul tuo browser.</span>
+          </div>
+        </footer>
+        ${blockModalHtml}
+        ${catModalHtml}
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
