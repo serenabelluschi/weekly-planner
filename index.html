@@ -307,8 +307,8 @@
     const STORAGE_KEY = 'serenamentis_planner_clean_v1';
     const TEMPLATE_KEY = 'serenamentis_template_clean_v1';
     const SLOT_H = 28;
-    const START_MIN = 8 * 60;
-    const END_MIN = 20 * 60;
+    const START_MIN = 0;
+    const END_MIN = 24 * 60;
     const SLOTS_COUNT = (END_MIN - START_MIN) / 30;
 
     let state = {
@@ -649,7 +649,7 @@
           <div class="agenda-wrapper">
             <div class="agenda-hint">
               <span>Trascina i blocchi sulle fasce orarie per spostarli, oppure clicca su una cella vuota per aggiungere un'attività.</span>
-              <span>08:00 – 20:00</span>
+            <span>00:00 – 24:00</span>
             </div>
             <div class="agenda-scroll">
               <div class="agenda-table">
@@ -667,7 +667,7 @@
         `;
       }
 
-      const timeOptions = Array.from({ length: 33 }, (_, i) => toTime(420 + i * 30))
+      const timeOptions = Array.from({ length: 48 }, (_, i) => toTime(i * 30))
         .map(t => `<option value="${t}" ${state.modal && state.modal.startTime === t ? 'selected' : ''}>${t}</option>`).join('');
 
       const blockModalHtml = state.modal ? `
