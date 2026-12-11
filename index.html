@@ -2,7 +2,13 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Weekly Planner" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f46e5'/%3E%3Crect x='22' y='26' width='56' height='52' rx='8' fill='none' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='22' y1='42' x2='78' y2='42' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='36' y1='18' x2='36' y2='32' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='64' y1='18' x2='64' y2='32' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%234f46e5'/%3E%3Crect x='22' y='26' width='56' height='52' rx='8' fill='none' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='22' y1='42' x2='78' y2='42' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='36' y1='18' x2='36' y2='32' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='64' y1='18' x2='64' y2='32' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
   <title>Weekly Time & Energy Planner | Serena Mentis</title>
   <style>
     :root {
@@ -17,7 +23,6 @@
       --danger: #e11d48;
       --success: #10b981;
       --warning: #f59e0b;
-      --radius: 12px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,7 +36,6 @@
       flex-direction: column;
     }
 
-    /* Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -56,7 +60,6 @@
     }
     .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
-    /* Buttons */
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
       font-family: inherit; font-size: 12px; font-weight: 600;
@@ -71,14 +74,13 @@
     button.danger { color: var(--danger); }
     button.danger:hover { background: #fff1f2; }
 
-    .view-switch {
+    .seg-switch {
       display: inline-flex; background: var(--surface-alt); padding: 3px;
       border-radius: 10px; border: 1px solid var(--border);
     }
-    .view-switch button { border: none; background: transparent; padding: 5px 10px; border-radius: 7px; }
-    .view-switch button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .seg-switch button { border: none; background: transparent; padding: 5px 10px; border-radius: 7px; }
+    .seg-switch button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
 
-    /* Dashboard */
     .dashboard {
       margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
       display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px;
@@ -126,7 +128,6 @@
     .cat-hours { font-size: 13px; font-weight: 800; margin-top: 4px; }
     .cat-hours span { font-size: 11px; font-weight: 400; color: var(--text-muted); }
 
-    /* Main Board */
     main { flex: 1; padding: 20px 24px; }
 
     /* Kanban View */
@@ -141,7 +142,6 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       min-height: 380px; display: flex; flex-direction: column;
     }
-    .day-col.drag-over { border-color: var(--primary); background: #eef2ff; }
     .day-header {
       padding: 12px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center;
@@ -172,7 +172,7 @@
     .dur-stepper button { padding: 2px 7px; border: none; background: transparent; font-weight: 800; }
     .add-day-btn { margin: 0 10px 10px; width: calc(100% - 20px); border-style: dashed; color: var(--text-muted); }
 
-    /* Agenda Table View */
+    /* Agenda Table View (24h) */
     .agenda-wrapper {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
     }
@@ -180,10 +180,13 @@
       padding: 10px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
       font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
-    .agenda-scroll { overflow-x: auto; }
+    .agenda-scroll { overflow-x: auto; max-height: 70vh; overflow-y: auto; }
     .agenda-table { min-width: 820px; }
     .agenda-head, .agenda-body { display: grid; }
-    .agenda-head { background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+    .agenda-head {
+      background: var(--surface-alt); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 28;
+    }
     .agenda-head-cell {
       padding: 10px; border-right: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700;
@@ -193,7 +196,7 @@
 
     .time-axis { border-right: 1px solid var(--border); background: #fafaf9; user-select: none; }
     .time-label {
-      height: 28px; padding-right: 8px; text-align: right; font-size: 11px; color: var(--text-muted);
+      height: 24px; padding-right: 8px; text-align: right; font-size: 11px; color: var(--text-muted);
       border-top: 1px solid #f5f5f4; position: relative;
     }
     .time-label.hour { border-top: 1px solid var(--border); font-weight: 600; }
@@ -202,18 +205,18 @@
     .agenda-day-col { position: relative; border-right: 1px solid var(--border); background: var(--surface); }
     .agenda-day-col:last-child { border-right: none; }
     .agenda-slot {
-      height: 28px; border-top: 1px solid #f5f5f4; cursor: pointer;
+      height: 24px; border-top: 1px solid #f5f5f4; cursor: pointer;
     }
     .agenda-slot.hour { border-top: 1px solid var(--border); }
     .agenda-slot:hover { background: #eef2ff; }
 
     .agenda-event {
-      position: absolute; border-radius: 8px; border: 1px solid; padding: 4px 7px;
+      position: absolute; border-radius: 8px; border: 1px solid; padding: 3px 7px;
       overflow: hidden; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
     .agenda-event:hover { box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 25 !important; }
     .agenda-event-time { font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .agenda-event-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .agenda-event-title { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Modal */
     .modal-backdrop {
@@ -240,7 +243,6 @@
       display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Toast & Footer */
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
       padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 60;
@@ -260,73 +262,232 @@
   <div id="app"></div>
 
   <script>
-    const DAYS = [
-      { id: 'mon', label: 'Lunedì', isWeekend: false },
-      { id: 'tue', label: 'Martedì', isWeekend: false },
-      { id: 'wed', label: 'Mercoledì', isWeekend: false },
-      { id: 'thu', label: 'Giovedì', isWeekend: false },
-      { id: 'fri', label: 'Venerdì', isWeekend: false },
-      { id: 'sat', label: 'Sabato', isWeekend: true },
-      { id: 'sun', label: 'Domenica', isWeekend: true }
+    const I18N = {
+      it: {
+        subtitle: 'Organizza le tue ore settimanali e proteggi lo spazio per ciò che conta davvero',
+        viewAgenda: 'Vista Agenda',
+        viewKanban: 'Vista Blocchi',
+        showWeekend: '+ Weekend',
+        hideWeekend: 'Nascondi Weekend',
+        categories: 'Categorie',
+        saveTpl: 'Salva modello',
+        loadTpl: 'Ripristina modello',
+        example: 'Esempio',
+        clear: 'Svuota',
+        copySummary: 'Copia riepilogo',
+        newBlock: '+ Nuovo blocco',
+        totalScheduled: 'Totale Pianificato',
+        target: 'target',
+        availToAllocate: 'disponibili da allocare',
+        overTargetBy: 'Oltre il target di',
+        targetHit: 'Target centrato al 100%',
+        breakdownByCat: 'Ripartizione per Categoria',
+        customize: '+ Personalizza',
+        addBlock: '+ Aggiungi blocco',
+        agendaHint: 'Trascina i blocchi sulle fasce orarie per spostarli, oppure clicca su una cella vuota per aggiungere un\'attività.',
+        timeCol: 'ORA',
+        editBlock: 'Modifica blocco',
+        newTimeBlock: 'Nuovo blocco orario',
+        activityLabel: 'Attività / Titolo',
+        activityPlaceholder: 'Es. Deep work, Candidature...',
+        categoryLabel: 'Categoria',
+        dayLabel: 'Giorno',
+        startLabel: 'Inizio',
+        durationLabel: 'Durata (h)',
+        notesLabel: 'Note (opzionale)',
+        deleteBtn: 'Elimina',
+        cancelBtn: 'Annulla',
+        saveBtn: 'Salva',
+        customizeCatsTitle: 'Personalizza Categorie & Target',
+        newCatPlaceholder: 'Nuova categoria...',
+        addBtn: 'Aggiungi',
+        doneBtn: 'Fatto',
+        footerCredit: 'Strumento gratuito creato da <strong>Serena Belluschi, PhD</strong> | <strong>Serena Mentis</strong>',
+        footerPrivacy: 'I dati restano salvati in privato sul tuo browser.',
+        confirmClear: 'Vuoi svuotare tutti i blocchi della settimana?',
+        toastUpdated: 'Blocco aggiornato',
+        toastAdded: 'Blocco aggiunto',
+        toastCatAdded: 'Categoria creata',
+        toastCatRemoved: 'Categoria rimossa',
+        toastTplSaved: 'Modello salvato',
+        toastTplLoaded: 'Modello ripristinato',
+        toastDemoReset: 'Esempio ripristinato',
+        toastCleared: 'Settimana svuotata',
+        toastCopied: 'Riepilogo copiato negli appunti',
+        summaryHeader: 'PIANO SETTIMANALE',
+        noActivity: 'Nessuna attività pianificata',
+        days: { mon: 'Lunedì', tue: 'Martedì', wed: 'Mercoledì', thu: 'Giovedì', fri: 'Venerdì', sat: 'Sabato', sun: 'Domenica' },
+        colors: { indigo: 'Indaco', emerald: 'Smeraldo', amber: 'Ambra', rose: 'Rosa', sky: 'Cielo', violet: 'Viola' },
+        defaultCats: {
+          core_work: 'Lavoro Principale / Progetti',
+          job_search: 'Ricerca Lavoro & Candidature',
+          networking: 'Networking & Conversazioni',
+          learning: 'Formazione & Competenze',
+          admin_personal: 'Progetti Personali & Admin'
+        }
+      },
+      en: {
+        subtitle: 'Plan your weekly hours intentionally and protect space for what matters most',
+        viewAgenda: 'Schedule View',
+        viewKanban: 'Blocks View',
+        showWeekend: '+ Weekend',
+        hideWeekend: 'Hide Weekend',
+        categories: 'Categories',
+        saveTpl: 'Save template',
+        loadTpl: 'Load template',
+        example: 'Example',
+        clear: 'Clear',
+        copySummary: 'Copy summary',
+        newBlock: '+ New block',
+        totalScheduled: 'Total Scheduled',
+        target: 'target',
+        availToAllocate: 'available to allocate',
+        overTargetBy: 'Over target by',
+        targetHit: '100% of target allocated',
+        breakdownByCat: 'Breakdown by Category',
+        customize: '+ Customize',
+        addBlock: '+ Add block',
+        agendaHint: 'Drag blocks to any time slot to reschedule, or click an empty cell to add a new activity.',
+        timeCol: 'TIME',
+        editBlock: 'Edit time block',
+        newTimeBlock: 'New time block',
+        activityLabel: 'Activity / Title',
+        activityPlaceholder: 'e.g., Deep work, Job applications...',
+        categoryLabel: 'Category',
+        dayLabel: 'Day',
+        startLabel: 'Start time',
+        durationLabel: 'Duration (h)',
+        notesLabel: 'Notes (optional)',
+        deleteBtn: 'Delete',
+        cancelBtn: 'Cancel',
+        saveBtn: 'Save',
+        customizeCatsTitle: 'Customize Categories & Targets',
+        newCatPlaceholder: 'New category...',
+        addBtn: 'Add',
+        doneBtn: 'Done',
+        footerCredit: 'Free tool created by <strong>Serena Belluschi, PhD</strong> | <strong>Serena Mentis</strong>',
+        footerPrivacy: 'Your data stays saved privately in your browser.',
+        confirmClear: 'Clear all blocks from your week?',
+        toastUpdated: 'Block updated',
+        toastAdded: 'Block added',
+        toastCatAdded: 'Category added',
+        toastCatRemoved: 'Category removed',
+        toastTplSaved: 'Template saved',
+        toastTplLoaded: 'Template restored',
+        toastDemoReset: 'Example restored',
+        toastCleared: 'Week cleared',
+        toastCopied: 'Summary copied to clipboard',
+        summaryHeader: 'WEEKLY PLAN',
+        noActivity: 'No activities scheduled',
+        days: { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' },
+        colors: { indigo: 'Indigo', emerald: 'Emerald', amber: 'Amber', rose: 'Rose', sky: 'Sky', violet: 'Violet' },
+        defaultCats: {
+          core_work: 'Core Work / Projects',
+          job_search: 'Job Search & Applications',
+          networking: 'Networking & Outreach',
+          learning: 'Learning & Upskilling',
+          admin_personal: 'Personal Projects & Admin'
+        }
+      }
+    };
+
+    const DAY_KEYS = [
+      { id: 'mon', isWeekend: false },
+      { id: 'tue', isWeekend: false },
+      { id: 'wed', isWeekend: false },
+      { id: 'thu', isWeekend: false },
+      { id: 'fri', isWeekend: false },
+      { id: 'sat', isWeekend: true },
+      { id: 'sun', isWeekend: true }
     ];
 
     const COLORS = {
-      indigo:  { label: 'Indaco',   bg: '#eef2ff', border: '#c7d2fe', text: '#312e81', dot: '#6366f1', tagBg: '#e0e7ff' },
-      emerald: { label: 'Smeraldo', bg: '#ecfdf5', border: '#a7f3d0', text: '#064e3b', dot: '#10b981', tagBg: '#d1fae5' },
-      amber:   { label: 'Ambra',    bg: '#fffbeb', border: '#fde68a', text: '#78350f', dot: '#f59e0b', tagBg: '#fef3c7' },
-      rose:    { label: 'Rosa',     bg: '#fff1f2', border: '#fecdd3', text: '#881337', dot: '#f43f5e', tagBg: '#ffe4e6' },
-      sky:     { label: 'Cielo',    bg: '#f0f9ff', border: '#bae6fd', text: '#0c4a6e', dot: '#0ea5e9', tagBg: '#e0f2fe' },
-      violet:  { label: 'Viola',    bg: '#f5f3ff', border: '#ddd6fe', text: '#4c1d95', dot: '#8b5cf6', tagBg: '#ede9fe' }
+      indigo:  { bg: '#eef2ff', border: '#c7d2fe', text: '#312e81', dot: '#6366f1', tagBg: '#e0e7ff' },
+      emerald: { bg: '#ecfdf5', border: '#a7f3d0', text: '#064e3b', dot: '#10b981', tagBg: '#d1fae5' },
+      amber:   { bg: '#fffbeb', border: '#fde68a', text: '#78350f', dot: '#f59e0b', tagBg: '#fef3c7' },
+      rose:    { bg: '#fff1f2', border: '#fecdd3', text: '#881337', dot: '#f43f5e', tagBg: '#ffe4e6' },
+      sky:     { bg: '#f0f9ff', border: '#bae6fd', text: '#0c4a6e', dot: '#0ea5e9', tagBg: '#e0f2fe' },
+      violet:  { bg: '#f5f3ff', border: '#ddd6fe', text: '#4c1d95', dot: '#8b5cf6', tagBg: '#ede9fe' }
     };
 
-    const DEFAULT_CATEGORIES = [
-      { id: 'core_work', name: 'Lavoro Principale / Progetti', color: 'indigo', targetHours: 20 },
-      { id: 'job_search', name: 'Ricerca Lavoro & Candidature', color: 'emerald', targetHours: 5 },
-      { id: 'networking', name: 'Networking & Conversazioni', color: 'amber', targetHours: 4 },
-      { id: 'learning', name: 'Formazione & Competenze', color: 'sky', targetHours: 3 },
-      { id: 'admin_personal', name: 'Progetti Personali & Admin', color: 'rose', targetHours: 3 }
-    ];
+    function getDefaultCategories(lang) {
+      const names = I18N[lang].defaultCats;
+      return [
+        { id: 'core_work', name: names.core_work, color: 'indigo', targetHours: 20, isDefault: true },
+        { id: 'job_search', name: names.job_search, color: 'emerald', targetHours: 5, isDefault: true },
+        { id: 'networking', name: names.networking, color: 'amber', targetHours: 4, isDefault: true },
+        { id: 'learning', name: names.learning, color: 'sky', targetHours: 3, isDefault: true },
+        { id: 'admin_personal', name: names.admin_personal, color: 'rose', targetHours: 3, isDefault: true }
+      ];
+    }
 
-    const INITIAL_BLOCKS = [
-      { id: 'b1', day: 'mon', startTime: '09:00', title: 'Deep work su progetto prioritario', categoryId: 'core_work', duration: 4, note: 'Mattina senza notifiche' },
-      { id: 'b2', day: 'mon', startTime: '14:00', title: 'Mappatura aziende e ruoli target', categoryId: 'job_search', duration: 2, note: '' },
-      { id: 'b3', day: 'mon', startTime: '16:30', title: 'Organizzazione settimanale e inbox', categoryId: 'admin_personal', duration: 1, note: '' },
-      { id: 'b4', day: 'tue', startTime: '09:00', title: 'Deliverable e riunioni operative', categoryId: 'core_work', duration: 4, note: '' },
-      { id: 'b5', day: 'tue', startTime: '14:00', title: 'Caffè virtuali & messaggi LinkedIn', categoryId: 'networking', duration: 2, note: '' },
-      { id: 'b6', day: 'tue', startTime: '16:30', title: 'Corso / approfondimento tecnico', categoryId: 'learning', duration: 1.5, note: '' },
-      { id: 'b7', day: 'wed', startTime: '09:00', title: 'Lavoro operativo e coordinamento', categoryId: 'core_work', duration: 4, note: '' },
-      { id: 'b8', day: 'wed', startTime: '14:30', title: 'Candidature mirate & adattamento CV', categoryId: 'job_search', duration: 2, note: '' },
-      { id: 'b9', day: 'thu', startTime: '09:00', title: 'Sviluppo progetto principale', categoryId: 'core_work', duration: 4, note: '' },
-      { id: 'b10', day: 'thu', startTime: '14:00', title: 'Follow-up networking & community', categoryId: 'networking', duration: 2, note: '' },
-      { id: 'b11', day: 'thu', startTime: '16:30', title: 'Lettura settore e sintesi', categoryId: 'learning', duration: 1.5, note: '' },
-      { id: 'b12', day: 'fri', startTime: '09:00', title: 'Chiusura task settimanali', categoryId: 'core_work', duration: 4, note: '' },
-      { id: 'b13', day: 'fri', startTime: '14:00', title: 'Review carriera & piano settimana prossima', categoryId: 'admin_personal', duration: 2, note: '' },
-      { id: 'b14', day: 'fri', startTime: '16:00', title: 'Follow-up candidature inviate', categoryId: 'job_search', duration: 1, note: '' }
-    ];
+    function getInitialBlocks(lang) {
+      if (lang === 'en') {
+        return [
+          { id: 'b1', day: 'mon', startTime: '09:00', title: 'Deep work on priority project', categoryId: 'core_work', duration: 4, note: 'Notifications off' },
+          { id: 'b2', day: 'mon', startTime: '14:00', title: 'Target companies & role mapping', categoryId: 'job_search', duration: 2, note: '' },
+          { id: 'b3', day: 'mon', startTime: '16:30', title: 'Weekly planning & inbox zero', categoryId: 'admin_personal', duration: 1, note: '' },
+          { id: 'b4', day: 'tue', startTime: '09:00', title: 'Deliverables & operational meetings', categoryId: 'core_work', duration: 4, note: '' },
+          { id: 'b5', day: 'tue', startTime: '14:00', title: 'Virtual coffees & LinkedIn messages', categoryId: 'networking', duration: 2, note: '' },
+          { id: 'b6', day: 'tue', startTime: '16:30', title: 'Course / skill deep dive', categoryId: 'learning', duration: 1.5, note: '' },
+          { id: 'b7', day: 'wed', startTime: '09:00', title: 'Execution & cross-team coordination', categoryId: 'core_work', duration: 4, note: '' },
+          { id: 'b8', day: 'wed', startTime: '14:30', title: 'Tailored applications & CV review', categoryId: 'job_search', duration: 2, note: '' },
+          { id: 'b9', day: 'thu', startTime: '09:00', title: 'Core project sprint', categoryId: 'core_work', duration: 4, note: '' },
+          { id: 'b10', day: 'thu', startTime: '14:00', title: 'Networking follow-ups & community', categoryId: 'networking', duration: 2, note: '' },
+          { id: 'b11', day: 'thu', startTime: '16:30', title: 'Industry reading & synthesis', categoryId: 'learning', duration: 1.5, note: '' },
+          { id: 'b12', day: 'fri', startTime: '09:00', title: 'Wrap up weekly deliverables', categoryId: 'core_work', duration: 4, note: '' },
+          { id: 'b13', day: 'fri', startTime: '14:00', title: 'Career review & next week setup', categoryId: 'admin_personal', duration: 2, note: '' },
+          { id: 'b14', day: 'fri', startTime: '16:00', title: 'Application follow-ups', categoryId: 'job_search', duration: 1, note: '' }
+        ];
+      }
+      return [
+        { id: 'b1', day: 'mon', startTime: '09:00', title: 'Deep work su progetto prioritario', categoryId: 'core_work', duration: 4, note: 'Mattina senza notifiche' },
+        { id: 'b2', day: 'mon', startTime: '14:00', title: 'Mappatura aziende e ruoli target', categoryId: 'job_search', duration: 2, note: '' },
+        { id: 'b3', day: 'mon', startTime: '16:30', title: 'Organizzazione settimanale e inbox', categoryId: 'admin_personal', duration: 1, note: '' },
+        { id: 'b4', day: 'tue', startTime: '09:00', title: 'Deliverable e riunioni operative', categoryId: 'core_work', duration: 4, note: '' },
+        { id: 'b5', day: 'tue', startTime: '14:00', title: 'Caffè virtuali & messaggi LinkedIn', categoryId: 'networking', duration: 2, note: '' },
+        { id: 'b6', day: 'tue', startTime: '16:30', title: 'Corso / approfondimento tecnico', categoryId: 'learning', duration: 1.5, note: '' },
+        { id: 'b7', day: 'wed', startTime: '09:00', title: 'Lavoro operativo e coordinamento', categoryId: 'core_work', duration: 4, note: '' },
+        { id: 'b8', day: 'wed', startTime: '14:30', title: 'Candidature mirate & adattamento CV', categoryId: 'job_search', duration: 2, note: '' },
+        { id: 'b9', day: 'thu', startTime: '09:00', title: 'Sviluppo progetto principale', categoryId: 'core_work', duration: 4, note: '' },
+        { id: 'b10', day: 'thu', startTime: '14:00', title: 'Follow-up networking & community', categoryId: 'networking', duration: 2, note: '' },
+        { id: 'b11', day: 'thu', startTime: '16:30', title: 'Lettura settore e sintesi', categoryId: 'learning', duration: 1.5, note: '' },
+        { id: 'b12', day: 'fri', startTime: '09:00', title: 'Chiusura task settimanali', categoryId: 'core_work', duration: 4, note: '' },
+        { id: 'b13', day: 'fri', startTime: '14:00', title: 'Review carriera & piano settimana prossima', categoryId: 'admin_personal', duration: 2, note: '' },
+        { id: 'b14', day: 'fri', startTime: '16:00', title: 'Follow-up candidature inviate', categoryId: 'job_search', duration: 1, note: '' }
+      ];
+    }
 
-    const STORAGE_KEY = 'serenamentis_planner_clean_v1';
-    const TEMPLATE_KEY = 'serenamentis_template_clean_v1';
-    const SLOT_H = 28;
+    const STORAGE_KEY = 'serenamentis_planner_bilingual_v1';
+    const TEMPLATE_KEY = 'serenamentis_template_bilingual_v1';
+    const SLOT_H = 24;
     const START_MIN = 0;
     const END_MIN = 24 * 60;
     const SLOTS_COUNT = (END_MIN - START_MIN) / 30;
 
+    const detectedLang = (navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en';
+
     let state = {
-      blocks: JSON.parse(JSON.stringify(INITIAL_BLOCKS)),
-      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+      lang: detectedLang,
+      hasCustomEdits: false,
+      blocks: getInitialBlocks(detectedLang),
+      categories: getDefaultCategories(detectedLang),
       weeklyTarget: 35,
       showWeekend: false,
       viewMode: 'agenda',
       draggedId: null,
       modal: null,
       catModal: false,
-      toast: ''
+      toast: '',
+      didInitialScroll: false
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved && Array.isArray(saved.blocks)) {
+        if (saved.lang === 'it' || saved.lang === 'en') state.lang = saved.lang;
         state.blocks = saved.blocks;
+        state.hasCustomEdits = Boolean(saved.hasCustomEdits);
         if (Array.isArray(saved.categories) && saved.categories.length) state.categories = saved.categories;
         if (typeof saved.weeklyTarget === 'number') state.weeklyTarget = saved.weeklyTarget;
       }
@@ -335,6 +496,8 @@
     function persist() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          hasCustomEdits: state.hasCustomEdits,
           blocks: state.blocks,
           categories: state.categories,
           weeklyTarget: state.weeklyTarget
@@ -342,8 +505,12 @@
       } catch (e) {}
     }
 
-    function notify(msg) {
-      state.toast = msg;
+    function t(key) {
+      return I18N[state.lang][key] || key;
+    }
+
+    function notify(msgKey) {
+      state.toast = t(msgKey);
       render();
       setTimeout(() => { state.toast = ''; render(); }, 2400);
     }
@@ -352,14 +519,15 @@
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function toMins(t) {
-      if (!t || !t.includes(':')) return 540;
-      const [h, m] = t.split(':').map(Number);
+    function toMins(timeStr) {
+      if (!timeStr || !timeStr.includes(':')) return 540;
+      const [h, m] = timeStr.split(':').map(Number);
       return (isNaN(h) ? 9 : h) * 60 + (isNaN(m) ? 0 : m);
     }
 
     function toTime(mins) {
-      const c = Math.max(0, Math.min(23 * 60 + 30, Math.round(mins)));
+      const c = Math.max(0, Math.min(24 * 60, Math.round(mins)));
+      if (c === 24 * 60) return '24:00';
       return String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0');
     }
 
@@ -380,19 +548,37 @@
       return COLORS[id] || COLORS.indigo;
     }
 
-    // Event handlers
-    window.setView = (v) => { state.viewMode = v; render(); };
+    window.setLang = (newLang) => {
+      if (state.lang === newLang) return;
+      state.lang = newLang;
+      document.documentElement.lang = newLang;
+      state.categories = state.categories.map(c => {
+        if (c.isDefault && I18N[newLang].defaultCats[c.id]) {
+          return { ...c, name: I18N[newLang].defaultCats[c.id] };
+        }
+        return c;
+      });
+      if (!state.hasCustomEdits) {
+        state.blocks = getInitialBlocks(newLang);
+      }
+      persist();
+      render();
+    };
+
+    window.setView = (v) => { state.viewMode = v; state.didInitialScroll = false; render(); };
     window.toggleWeekend = () => { state.showWeekend = !state.showWeekend; render(); };
     window.setTarget = (v) => { state.weeklyTarget = Math.max(1, Number(v) || 35); persist(); render(); };
 
     window.stepDur = (id, d, ev) => {
       if (ev) ev.stopPropagation();
-      state.blocks = state.blocks.map(b => b.id === id ? { ...b, duration: Math.max(0.5, Math.min(12, Math.round((b.duration + d) * 10) / 10)) } : b);
+      state.hasCustomEdits = true;
+      state.blocks = state.blocks.map(b => b.id === id ? { ...b, duration: Math.max(0.5, Math.min(24, Math.round((b.duration + d) * 10) / 10)) } : b);
       persist(); render();
     };
 
     window.removeBlock = (id, ev) => {
       if (ev) ev.stopPropagation();
+      state.hasCustomEdits = true;
       state.blocks = state.blocks.filter(b => b.id !== id);
       persist(); render();
     };
@@ -412,19 +598,20 @@
 
     window.saveBlockForm = (ev) => {
       ev.preventDefault();
+      state.hasCustomEdits = true;
       const catId = document.getElementById('m_cat').value;
       const title = document.getElementById('m_title').value.trim() || getCat(catId).name;
       const day = document.getElementById('m_day').value;
       const startTime = document.getElementById('m_start').value;
-      const duration = Math.max(0.5, Math.min(16, Number(document.getElementById('m_dur').value) || 1));
+      const duration = Math.max(0.5, Math.min(24, Number(document.getElementById('m_dur').value) || 1));
       const note = document.getElementById('m_note').value.trim();
 
       if (state.modal.editId) {
         state.blocks = state.blocks.map(b => b.id === state.modal.editId ? { ...b, title, categoryId: catId, day, startTime, duration, note } : b);
-        notify('Blocco aggiornato');
+        notify('toastUpdated');
       } else {
         state.blocks.push({ id: 'b_' + Date.now(), title, categoryId: catId, day, startTime, duration, note });
-        notify('Blocco aggiunto');
+        notify('toastAdded');
       }
       state.modal = null;
       persist(); render();
@@ -434,7 +621,12 @@
     window.closeCats = () => { state.catModal = false; render(); };
 
     window.editCat = (id, key, val) => {
-      state.categories = state.categories.map(c => c.id === id ? { ...c, [key]: key === 'targetHours' ? Math.max(0, Number(val) || 0) : val } : c);
+      state.categories = state.categories.map(c => {
+        if (c.id !== id) return c;
+        if (key === 'name') return { ...c, name: val, isDefault: false };
+        if (key === 'targetHours') return { ...c, targetHours: Math.max(0, Number(val) || 0) };
+        return { ...c, [key]: val };
+      });
       persist(); render();
     };
 
@@ -444,8 +636,8 @@
       if (!name) return;
       const color = document.getElementById('c_color').value;
       const targetHours = Math.max(0, Number(document.getElementById('c_target').value) || 0);
-      state.categories.push({ id: 'cat_' + Date.now(), name, color, targetHours });
-      persist(); notify('Categoria creata');
+      state.categories.push({ id: 'cat_' + Date.now(), name, color, targetHours, isDefault: false });
+      persist(); notify('toastCatAdded');
     };
 
     window.deleteCat = (id) => {
@@ -453,12 +645,12 @@
       const fallback = state.categories.find(c => c.id !== id).id;
       state.blocks = state.blocks.map(b => b.categoryId === id ? { ...b, categoryId: fallback } : b);
       state.categories = state.categories.filter(c => c.id !== id);
-      persist(); notify('Categoria rimossa');
+      persist(); notify('toastCatRemoved');
     };
 
     window.saveTpl = () => {
       localStorage.setItem(TEMPLATE_KEY, JSON.stringify({ blocks: state.blocks, categories: state.categories, weeklyTarget: state.weeklyTarget }));
-      notify('Modello salvato');
+      notify('toastTplSaved');
     };
 
     window.loadTpl = () => {
@@ -466,49 +658,53 @@
         const d = JSON.parse(localStorage.getItem(TEMPLATE_KEY));
         if (d && d.blocks) {
           state.blocks = d.blocks;
+          state.hasCustomEdits = true;
           if (d.categories) state.categories = d.categories;
           if (d.weeklyTarget) state.weeklyTarget = d.weeklyTarget;
-          persist(); notify('Modello ripristinato');
+          persist(); notify('toastTplLoaded');
         }
       } catch (e) {}
     };
 
     window.resetDemo = () => {
-      state.blocks = JSON.parse(JSON.stringify(INITIAL_BLOCKS));
-      state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.hasCustomEdits = false;
+      state.blocks = getInitialBlocks(state.lang);
+      state.categories = getDefaultCategories(state.lang);
       state.weeklyTarget = 35;
-      persist(); notify('Esempio ripristinato');
+      persist(); notify('toastDemoReset');
     };
 
     window.clearAll = () => {
-      if (confirm('Vuoi svuotare tutti i blocchi della settimana?')) {
-        state.blocks = []; persist(); notify('Settimana svuotata');
+      if (confirm(t('confirmClear'))) {
+        state.hasCustomEdits = true;
+        state.blocks = [];
+        persist(); notify('toastCleared');
       }
     };
 
     window.copyPlan = () => {
       const tot = state.blocks.reduce((s, b) => s + Number(b.duration), 0);
-      const out = [`PIANO SETTIMANALE (${fmtH(tot)} / ${fmtH(state.weeklyTarget)} target)`, `----------------------------------------`];
-      DAYS.filter(d => state.showWeekend || !d.isWeekend).forEach(day => {
+      const out = [`${t('summaryHeader')} (${fmtH(tot)} / ${fmtH(state.weeklyTarget)} ${t('target')})`, `----------------------------------------`];
+      DAY_KEYS.filter(d => state.showWeekend || !d.isWeekend).forEach(day => {
         const list = state.blocks.filter(b => b.day === day.id).sort((a, b) => toMins(a.startTime) - toMins(b.startTime));
         const dTot = list.reduce((s, b) => s + Number(b.duration), 0);
-        out.push(`\n${day.label.toUpperCase()} (${fmtH(dTot)})`);
-        if (!list.length) out.push('  Nessuna attività');
+        out.push(`\n${I18N[state.lang].days[day.id].toUpperCase()} (${fmtH(dTot)})`);
+        if (!list.length) out.push(`  ${t('noActivity')}`);
         list.forEach(b => out.push(`  • ${b.startTime}-${endTime(b.startTime, b.duration)} | ${b.title} (${getCat(b.categoryId).name}) - ${fmtH(b.duration)}`));
       });
       out.push(`\nWeekly Time & Energy Planner — Serena Mentis`);
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(out.join('\n')).then(() => notify('Riepilogo copiato'));
+        navigator.clipboard.writeText(out.join('\n')).then(() => notify('toastCopied'));
       }
     };
 
-    // Drag & Drop
     window.dragStart = (ev, id) => { state.draggedId = id; ev.dataTransfer.setData('text/plain', id); };
     window.dragOver = (ev) => { ev.preventDefault(); };
     window.dropDay = (ev, dayId) => {
       ev.preventDefault();
       const id = state.draggedId || ev.dataTransfer.getData('text/plain');
       if (!id) return;
+      state.hasCustomEdits = true;
       state.blocks = state.blocks.map(b => b.id === id ? { ...b, day: dayId } : b);
       state.draggedId = null; persist(); render();
     };
@@ -516,28 +712,31 @@
       ev.preventDefault(); ev.stopPropagation();
       const id = state.draggedId || ev.dataTransfer.getData('text/plain');
       if (!id) return;
+      state.hasCustomEdits = true;
       state.blocks = state.blocks.map(b => b.id === id ? { ...b, day: dayId, startTime: time } : b);
       state.draggedId = null; persist(); render();
     };
 
     function render() {
-      const visibleDays = DAYS.filter(d => state.showWeekend || !d.isWeekend);
+      const visibleDays = DAY_KEYS.filter(d => state.showWeekend || !d.isWeekend);
       const totalH = state.blocks.reduce((s, b) => s + (Number(b.duration) || 0), 0);
       const diff = Math.round((state.weeklyTarget - totalH) * 10) / 10;
       const pct = Math.min(100, Math.round((totalH / (state.weeklyTarget || 1)) * 100));
       const hasTpl = Boolean(localStorage.getItem(TEMPLATE_KEY));
+      const dayLabels = I18N[state.lang].days;
+      const colorLabels = I18N[state.lang].colors;
 
       let badgeStyle = 'background:#fffbeb;color:#92400e;border-color:#fde68a';
-      let badgeText = `${fmtH(diff)} disponibili da allocare`;
+      let badgeText = `${fmtH(diff)} ${t('availToAllocate')}`;
       let barColor = 'var(--warning)';
 
       if (diff < 0) {
         badgeStyle = 'background:#fff1f2;color:#be123c;border-color:#fecdd3';
-        badgeText = `Oltre il target di ${fmtH(Math.abs(diff))}`;
+        badgeText = `${t('overTargetBy')} ${fmtH(Math.abs(diff))}`;
         barColor = 'var(--danger)';
       } else if (diff === 0 && totalH > 0) {
         badgeStyle = 'background:#ecfdf5;color:#065f46;border-color:#a7f3d0';
-        badgeText = `Target centrato al 100%`;
+        badgeText = t('targetHit');
         barColor = 'var(--success)';
       }
 
@@ -589,11 +788,11 @@
           return `
             <div class="day-col" ondragover="dragOver(event)" ondrop="dropDay(event,'${day.id}')">
               <div class="day-header">
-                <h2>${day.label}</h2>
+                <h2>${dayLabels[day.id]}</h2>
                 <span class="${badgeCls}">${fmtH(dTot)}</span>
               </div>
               <div class="day-body">${cards}</div>
-              <button class="add-day-btn" onclick="openBlockModal('${day.id}','09:00')">+ Aggiungi blocco</button>
+              <button class="add-day-btn" onclick="openBlockModal('${day.id}','09:00')">${t('addBlock')}</button>
             </div>
           `;
         }).join('');
@@ -609,7 +808,7 @@
         const headCells = visibleDays.map(d => {
           const dTot = state.blocks.filter(b => b.day === d.id).reduce((s, b) => s + Number(b.duration), 0);
           const badgeCls = dTot === 0 ? 'day-badge empty' : dTot > 8 ? 'day-badge over' : 'day-badge';
-          return `<div class="agenda-head-cell"><span>${d.label}</span><span class="${badgeCls}">${fmtH(dTot)}</span></div>`;
+          return `<div class="agenda-head-cell"><span>${dayLabels[d.id]}</span><span class="${badgeCls}">${fmtH(dTot)}</span></div>`;
         }).join('');
 
         const axis = slots.map(s => `<div class="time-label ${s.isHour ? 'hour' : ''}">${s.isHour ? `<span>${s.time}</span>` : ''}</div>`).join('');
@@ -648,13 +847,13 @@
         mainHtml = `
           <div class="agenda-wrapper">
             <div class="agenda-hint">
-              <span>Trascina i blocchi sulle fasce orarie per spostarli, oppure clicca su una cella vuota per aggiungere un'attività.</span>
-            <span>00:00 – 24:00</span>
+              <span>${t('agendaHint')}</span>
+              <span>00:00 – 24:00</span>
             </div>
-            <div class="agenda-scroll">
+            <div class="agenda-scroll" id="agendaScrollBox">
               <div class="agenda-table">
                 <div class="agenda-head" style="grid-template-columns:${gridCols}">
-                  <div class="agenda-head-cell time-col-head">ORA</div>
+                  <div class="agenda-head-cell time-col-head">${t('timeCol')}</div>
                   ${headCells}
                 </div>
                 <div class="agenda-body" style="grid-template-columns:${gridCols}">
@@ -668,53 +867,53 @@
       }
 
       const timeOptions = Array.from({ length: 48 }, (_, i) => toTime(i * 30))
-        .map(t => `<option value="${t}" ${state.modal && state.modal.startTime === t ? 'selected' : ''}>${t}</option>`).join('');
+        .map(tm => `<option value="${tm}" ${state.modal && state.modal.startTime === tm ? 'selected' : ''}>${tm}</option>`).join('');
 
       const blockModalHtml = state.modal ? `
         <div class="modal-backdrop">
           <div class="modal">
             <div class="modal-head">
-              <span>${state.modal.editId ? 'Modifica blocco' : 'Nuovo blocco orario'}</span>
+              <span>${state.modal.editId ? t('editBlock') : t('newTimeBlock')}</span>
               <button onclick="closeBlockModal()" style="border:none;background:transparent">✕</button>
             </div>
             <form onsubmit="saveBlockForm(event)">
               <div class="modal-body">
                 <div class="field">
-                  <label>Attività / Titolo</label>
-                  <input id="m_title" type="text" required value="${esc(state.modal.title)}" placeholder="Es. Deep work, Candidature..." />
+                  <label>${t('activityLabel')}</label>
+                  <input id="m_title" type="text" required value="${esc(state.modal.title)}" placeholder="${t('activityPlaceholder')}" />
                 </div>
                 <div class="field">
-                  <label>Categoria</label>
+                  <label>${t('categoryLabel')}</label>
                   <select id="m_cat">
                     ${state.categories.map(c => `<option value="${c.id}" ${state.modal.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
                   </select>
                 </div>
                 <div class="row-3">
                   <div class="field">
-                    <label>Giorno</label>
+                    <label>${t('dayLabel')}</label>
                     <select id="m_day">
-                      ${DAYS.map(d => `<option value="${d.id}" ${state.modal.day === d.id ? 'selected' : ''}>${d.label}</option>`).join('')}
+                      ${DAY_KEYS.map(d => `<option value="${d.id}" ${state.modal.day === d.id ? 'selected' : ''}>${dayLabels[d.id]}</option>`).join('')}
                     </select>
                   </div>
                   <div class="field">
-                    <label>Inizio</label>
+                    <label>${t('startLabel')}</label>
                     <select id="m_start">${timeOptions}</select>
                   </div>
                   <div class="field">
-                    <label>Durata (h)</label>
-                    <input id="m_dur" type="number" step="0.5" min="0.5" max="16" value="${state.modal.duration}" />
+                    <label>${t('durationLabel')}</label>
+                    <input id="m_dur" type="number" step="0.5" min="0.5" max="24" value="${state.modal.duration}" />
                   </div>
                 </div>
                 <div class="field">
-                  <label>Note (opzionale)</label>
+                  <label>${t('notesLabel')}</label>
                   <input id="m_note" type="text" value="${esc(state.modal.note)}" />
                 </div>
               </div>
               <div class="modal-foot">
-                ${state.modal.editId ? `<button type="button" class="danger" onclick="removeBlock('${state.modal.editId}');closeBlockModal();">Elimina</button>` : '<span></span>'}
+                ${state.modal.editId ? `<button type="button" class="danger" onclick="removeBlock('${state.modal.editId}');closeBlockModal();">${t('deleteBtn')}</button>` : '<span></span>'}
                 <div style="display:flex;gap:8px">
-                  <button type="button" onclick="closeBlockModal()">Annulla</button>
-                  <button type="submit" class="primary">Salva</button>
+                  <button type="button" onclick="closeBlockModal()">${t('cancelBtn')}</button>
+                  <button type="submit" class="primary">${t('saveBtn')}</button>
                 </div>
               </div>
             </form>
@@ -726,7 +925,7 @@
         <div class="modal-backdrop">
           <div class="modal" style="max-width:520px">
             <div class="modal-head">
-              <span>Personalizza Categorie & Target</span>
+              <span>${t('customizeCatsTitle')}</span>
               <button onclick="closeCats()" style="border:none;background:transparent">✕</button>
             </div>
             <div class="modal-body" style="max-height:65vh;overflow-y:auto">
@@ -734,28 +933,30 @@
                 <div style="display:flex;gap:6px;align-items:center">
                   <input type="text" value="${esc(c.name)}" onchange="editCat('${c.id}','name',this.value)" style="flex:1;padding:6px 8px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px" />
                   <select onchange="editCat('${c.id}','color',this.value)" style="padding:6px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px">
-                    ${Object.keys(COLORS).map(k => `<option value="${k}" ${c.color === k ? 'selected' : ''}>${COLORS[k].label}</option>`).join('')}
+                    ${Object.keys(COLORS).map(k => `<option value="${k}" ${c.color === k ? 'selected' : ''}>${colorLabels[k]}</option>`).join('')}
                   </select>
                   <input type="number" step="0.5" min="0" value="${c.targetHours}" onchange="editCat('${c.id}','targetHours',this.value)" style="width:56px;padding:6px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px;text-align:right" />
                   <button class="danger" onclick="deleteCat('${c.id}')" style="padding:6px 8px">✕</button>
                 </div>
               `).join('')}
               <form onsubmit="createCat(event)" style="display:flex;gap:6px;padding-top:10px;border-top:1px solid var(--border)">
-                <input id="c_name" type="text" placeholder="Nuova categoria..." style="flex:1;padding:6px 8px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px" />
+                <input id="c_name" type="text" placeholder="${t('newCatPlaceholder')}" style="flex:1;padding:6px 8px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px" />
                 <select id="c_color" style="padding:6px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px">
-                  ${Object.keys(COLORS).map(k => `<option value="${k}">${COLORS[k].label}</option>`).join('')}
+                  ${Object.keys(COLORS).map(k => `<option value="${k}">${colorLabels[k]}</option>`).join('')}
                 </select>
                 <input id="c_target" type="number" step="0.5" min="0" value="3" style="width:56px;padding:6px;border:1px solid #d6d3d1;border-radius:8px;font-size:12px;text-align:right" />
-                <button type="submit" class="active">Aggiungi</button>
+                <button type="submit" class="active">${t('addBtn')}</button>
               </form>
             </div>
             <div class="modal-foot">
               <span></span>
-              <button class="primary" onclick="closeCats()">Fatto</button>
+              <button class="primary" onclick="closeCats()">${t('doneBtn')}</button>
             </div>
           </div>
         </div>
       ` : '';
+
+      const prevScroll = document.getElementById('agendaScrollBox')?.scrollTop;
 
       document.getElementById('app').innerHTML = `
         ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}
@@ -767,29 +968,33 @@
                   <h1>Weekly Time & Energy Planner</h1>
                   <span class="brand-pill">Serena Mentis</span>
                 </div>
-                <p class="subtitle">Organizza le tue ore settimanali e proteggi lo spazio per ciò che conta davvero</p>
+                <p class="subtitle">${t('subtitle')}</p>
               </div>
               <div class="toolbar">
-                <div class="view-switch">
-                  <button class="${state.viewMode === 'agenda' ? 'active' : ''}" onclick="setView('agenda')">Vista Agenda</button>
-                  <button class="${state.viewMode === 'kanban' ? 'active' : ''}" onclick="setView('kanban')">Vista Blocchi</button>
+                <div class="seg-switch" title="Language / Lingua">
+                  <button class="${state.lang === 'it' ? 'active' : ''}" onclick="setLang('it')">IT</button>
+                  <button class="${state.lang === 'en' ? 'active' : ''}" onclick="setLang('en')">EN</button>
                 </div>
-                <button class="${state.showWeekend ? 'active' : ''}" onclick="toggleWeekend()">${state.showWeekend ? 'Nascondi Weekend' : '+ Weekend'}</button>
-                <button onclick="openCats()">Categorie</button>
-                <button onclick="saveTpl()">Salva modello</button>
-                ${hasTpl ? `<button onclick="loadTpl()">Ripristina modello</button>` : ''}
-                <button onclick="resetDemo()">Esempio</button>
-                <button class="danger" onclick="clearAll()">Svuota</button>
-                <button onclick="copyPlan()">Copia riepilogo</button>
-                <button class="primary" onclick="openBlockModal('mon','09:00')">+ Nuovo blocco</button>
+                <div class="seg-switch">
+                  <button class="${state.viewMode === 'agenda' ? 'active' : ''}" onclick="setView('agenda')">${t('viewAgenda')}</button>
+                  <button class="${state.viewMode === 'kanban' ? 'active' : ''}" onclick="setView('kanban')">${t('viewKanban')}</button>
+                </div>
+                <button class="${state.showWeekend ? 'active' : ''}" onclick="toggleWeekend()">${state.showWeekend ? t('hideWeekend') : t('showWeekend')}</button>
+                <button onclick="openCats()">${t('categories')}</button>
+                <button onclick="saveTpl()">${t('saveTpl')}</button>
+                ${hasTpl ? `<button onclick="loadTpl()">${t('loadTpl')}</button>` : ''}
+                <button onclick="resetDemo()">${t('example')}</button>
+                <button class="danger" onclick="clearAll()">${t('clear')}</button>
+                <button onclick="copyPlan()">${t('copySummary')}</button>
+                <button class="primary" onclick="openBlockModal('mon','09:00')">${t('newBlock')}</button>
               </div>
             </div>
 
             <div class="dashboard">
               <div class="card-box">
                 <div class="box-header">
-                  <span>Totale Pianificato</span>
-                  <div class="big-hours">${fmtH(totalH)} <span>/ ${fmtH(state.weeklyTarget)} target</span></div>
+                  <span>${t('totalScheduled')}</span>
+                  <div class="big-hours">${fmtH(totalH)} <span>/ ${fmtH(state.weeklyTarget)} ${t('target')}</span></div>
                 </div>
                 <div class="progress-track">
                   <div class="progress-fill" style="width:${pct}%;background:${barColor}"></div>
@@ -798,15 +1003,15 @@
                   <span class="status-badge" style="${badgeStyle}">${badgeText}</span>
                   <div class="preset-group">
                     ${[20, 30, 35, 40].map(p => `<button class="${state.weeklyTarget === p ? 'active' : ''}" onclick="setTarget(${p})">${p}h</button>`).join('')}
-                    <input class="target-input" type="number" min="1" max="100" value="${state.weeklyTarget}" onchange="setTarget(this.value)" />
+                    <input class="target-input" type="number" min="1" max="168" value="${state.weeklyTarget}" onchange="setTarget(this.value)" />
                   </div>
                 </div>
               </div>
 
               <div class="card-box">
                 <div class="box-header">
-                  <span>Ripartizione per Categoria</span>
-                  <button onclick="openCats()" style="padding:2px 8px;font-size:11px">+ Personalizza</button>
+                  <span>${t('breakdownByCat')}</span>
+                  <button onclick="openCats()" style="padding:2px 8px;font-size:11px">${t('customize')}</button>
                 </div>
                 <div class="cat-grid">${catsHtml}</div>
               </div>
@@ -818,13 +1023,23 @@
 
         <footer>
           <div class="footer-inner">
-            <span>Strumento gratuito creato da <strong>Serena Belluschi, PhD</strong> | <strong>Serena Mentis</strong></span>
-            <span>I dati restano salvati in privato sul tuo browser.</span>
+            <span>${t('footerCredit')}</span>
+            <span>${t('footerPrivacy')}</span>
           </div>
         </footer>
         ${blockModalHtml}
         ${catModalHtml}
       `;
+
+      const scrollBox = document.getElementById('agendaScrollBox');
+      if (scrollBox) {
+        if (!state.didInitialScroll) {
+          scrollBox.scrollTop = 16 * SLOT_H; // Scorre automaticamente alle 08:00 all'apertura
+          state.didInitialScroll = true;
+        } else if (typeof prevScroll === 'number') {
+          scrollBox.scrollTop = prevScroll;
+        }
+      }
     }
 
     render();
